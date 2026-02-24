@@ -1,3 +1,9 @@
 module money-tracker
 
 go 1.25.5
+
+require (
+	github.com/google/uuid v1.6.0
+	github.com/lib/pq v1.11.2
+	github.com/shopspring/decimal v1.4.0
+)
