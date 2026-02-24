@@ -18,7 +18,17 @@ func NewTransactionHandler(transactionService *services.TransactionService) *Tra
 	return &TransactionHandler{transactionService: transactionService}
 }
 
-// CreateTransaction handles POST /transactions
+// CreateTransaction godoc
+// @Summary Create a new transaction
+// @Description Create a new transaction (income or expense) for a wallet. Transactions are immutable once created.
+// @Tags transactions
+// @Accept json
+// @Produce json
+// @Param transaction body models.CreateTransactionRequest true "Transaction creation request"
+// @Success 201 {object} models.Transaction "Transaction created successfully"
+// @Failure 400 {object} ErrorResponse "Invalid input, validation error, or amount not positive"
+// @Failure 404 {object} ErrorResponse "Wallet not found"
+// @Router /transactions [post]
 func (h *TransactionHandler) CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		respondError(w, http.StatusMethodNotAllowed, "method not allowed")

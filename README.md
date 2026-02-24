@@ -2,6 +2,17 @@
 
 A backend-only RESTful API for tracking personal finances across multiple wallets. Built with Go and PostgreSQL, emphasizing correctness, data integrity, and clean architecture.
 
+## 📚 API Documentation
+
+**Interactive Swagger UI available at:** [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html)
+
+The Swagger documentation provides:
+- Complete API reference with all endpoints
+- Request/response examples
+- Model schemas
+- Interactive testing interface
+- Try-it-out functionality
+
 ## Core Principles
 
 - **No stored balances**: All balances are computed in real-time from transactions via SQL aggregation
@@ -232,7 +243,14 @@ OK
    go run main.go
    ```
 
+6. **Generate Swagger documentation** (if you make changes to API annotations)
+   ```bash
+   go run github.com/swaggo/swag/cmd/swag@latest init --parseDependency --parseInternal
+   ```
+
 The server will start on `http://localhost:8080`
+
+**Access Swagger UI:** Navigate to [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html) to view interactive API documentation.
 
 ### Running Migrations
 
@@ -268,6 +286,10 @@ Configuration is done via environment variables:
 
 ```
 money-tracker/
+├── docs/                    # Generated Swagger documentation
+│   ├── docs.go
+│   ├── swagger.json
+│   └── swagger.yaml
 ├── migrations/              # SQL migration files
 │   ├── 001_create_users_table.up.sql
 │   ├── 001_create_users_table.down.sql
@@ -444,6 +466,17 @@ Error responses follow this format:
 - `description`: Optional
 
 ## Testing
+
+### Interactive Testing with Swagger UI
+
+The easiest way to test the API is through the Swagger UI:
+
+1. Start the server: `go run main.go`
+2. Open [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html)
+3. Use the "Try it out" button on any endpoint
+4. Fill in the request parameters
+5. Click "Execute" to send the request
+6. View the response
 
 ### Manual Testing with curl
 

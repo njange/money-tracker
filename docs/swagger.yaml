@@ -1,0 +1,313 @@
+basePath: /
+definitions:
+  handlers.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  models.CreateTransactionRequest:
+    properties:
+      amount:
+        description: Using string for decimal representation
+        type: string
+      description:
+        type: string
+      type:
+        $ref: '#/definitions/models.TransactionType'
+      wallet_id:
+        type: string
+    type: object
+  models.CreateUserRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+    type: object
+  models.CreateWalletRequest:
+    properties:
+      currency:
+        type: string
+      name:
+        type: string
+      user_id:
+        type: string
+    type: object
+  models.Transaction:
+    properties:
+      amount:
+        description: Using string for decimal representation
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      type:
+        $ref: '#/definitions/models.TransactionType'
+      wallet_id:
+        type: string
+    type: object
+  models.TransactionType:
+    enum:
+    - income
+    - expense
+    type: string
+    x-enum-varnames:
+    - TransactionTypeIncome
+    - TransactionTypeExpense
+  models.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  models.UserProfile:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      overall_balance:
+        description: Using string for decimal representation
+        type: string
+      wallets:
+        items:
+          $ref: '#/definitions/models.WalletWithBalance'
+        type: array
+    type: object
+  models.Wallet:
+    properties:
+      created_at:
+        type: string
+      currency:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      user_id:
+        type: string
+    type: object
+  models.WalletDetails:
+    properties:
+      balance:
+        description: Using string for decimal representation
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      transactions:
+        items:
+          $ref: '#/definitions/models.Transaction'
+        type: array
+      user_id:
+        type: string
+    type: object
+  models.WalletWithBalance:
+    properties:
+      balance:
+        description: Using string for decimal representation
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      user_id:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: Money Tracker API Support
+    url: https://github.com/yourrepo/money-tracker
+  description: |-
+    A backend-only RESTful API for tracking personal finances across multiple wallets. Balances are computed in real-time from transactions.
+
+    **Core Principles:**
+    - Balances are never stored, always computed from transactions
+    - Transactions are immutable once created
+    - All monetary values use decimal precision (no floats)
+    - Database-enforced constraints for data integrity
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  title: Money Tracker API
+  version: "1.0"
+paths:
+  /transactions:
+    post:
+      consumes:
+      - application/json
+      description: Create a new transaction (income or expense) for a wallet. Transactions
+        are immutable once created.
+      parameters:
+      - description: Transaction creation request
+        in: body
+        name: transaction
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateTransactionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Transaction created successfully
+          schema:
+            $ref: '#/definitions/models.Transaction'
+        "400":
+          description: Invalid input, validation error, or amount not positive
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Wallet not found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Create a new transaction
+      tags:
+      - transactions
+  /users:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user with name and optional email
+      parameters:
+      - description: User creation request
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User created successfully
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Invalid input or validation error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "409":
+          description: Email already exists
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Create a new user
+      tags:
+      - users
+  /users/{id}:
+    get:
+      description: Get user profile with all wallets, wallet balances, and overall
+        balance
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User profile with wallets and balances
+          schema:
+            $ref: '#/definitions/models.UserProfile'
+        "400":
+          description: Invalid user ID format
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Get user profile
+      tags:
+      - users
+  /wallets:
+    post:
+      consumes:
+      - application/json
+      description: Create a new wallet for a user with name and optional currency
+        (defaults to KES)
+      parameters:
+      - description: Wallet creation request
+        in: body
+        name: wallet
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateWalletRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Wallet created successfully
+          schema:
+            $ref: '#/definitions/models.Wallet'
+        "400":
+          description: Invalid input or validation error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "409":
+          description: Wallet name already exists for this user
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Create a new wallet
+      tags:
+      - wallets
+  /wallets/{id}:
+    get:
+      description: Get wallet details including balance (computed from transactions)
+        and all transactions
+      parameters:
+      - description: Wallet ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Wallet details with balance and transactions
+          schema:
+            $ref: '#/definitions/models.WalletDetails'
+        "400":
+          description: Invalid wallet ID format
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Wallet not found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Get wallet details
+      tags:
+      - wallets
+produces:
+- application/json
+schemes:
+- http
+swagger: "2.0"

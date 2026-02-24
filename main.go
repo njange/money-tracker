@@ -11,7 +11,34 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	_ "money-tracker/docs"
+
+	httpSwagger "github.com/swaggo/http-swagger"
 )
+
+// @title Money Tracker API
+// @version 1.0
+// @description A backend-only RESTful API for tracking personal finances across multiple wallets. Balances are computed in real-time from transactions.
+// @description
+// @description **Core Principles:**
+// @description - Balances are never stored, always computed from transactions
+// @description - Transactions are immutable once created
+// @description - All monetary values use decimal precision (no floats)
+// @description - Database-enforced constraints for data integrity
+
+// @contact.name Money Tracker API Support
+// @contact.url https://github.com/yourrepo/money-tracker
+
+// @license.name MIT
+// @license.url https://opensource.org/licenses/MIT
+
+// @host localhost:8080
+// @BasePath /
+
+// @schemes http
+// @produce json
+// @consumes json
 
 func main() {
 	// Load configuration from environment variables
@@ -76,6 +103,9 @@ func main() {
 	// Transaction routes
 	mux.HandleFunc("/transactions", transactionHandler.CreateTransaction)
 
+	// Swagger documentation
+	mux.HandleFunc("/swagger/", httpSwagger.WrapHandler)
+
 	// Health check
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -85,6 +115,7 @@ func main() {
 	// Start server
 	addr := fmt.Sprintf(":%s", serverPort)
 	log.Printf("Server starting on %s", addr)
+	log.Printf("Swagger documentation available at http://localhost:%s/swagger/index.html", serverPort)
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("Server failed to start: %v", err)
 	}

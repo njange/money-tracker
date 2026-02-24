@@ -18,7 +18,17 @@ func NewUserHandler(userService *services.UserService) *UserHandler {
 	return &UserHandler{userService: userService}
 }
 
-// CreateUser handles POST /users
+// CreateUser godoc
+// @Summary Create a new user
+// @Description Create a new user with name and optional email
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param user body models.CreateUserRequest true "User creation request"
+// @Success 201 {object} models.User "User created successfully"
+// @Failure 400 {object} ErrorResponse "Invalid input or validation error"
+// @Failure 409 {object} ErrorResponse "Email already exists"
+// @Router /users [post]
 func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		respondError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -44,7 +54,16 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusCreated, user)
 }
 
-// GetUserProfile handles GET /users/{id}
+// GetUserProfile godoc
+// @Summary Get user profile
+// @Description Get user profile with all wallets, wallet balances, and overall balance
+// @Tags users
+// @Produce json
+// @Param id path string true "User ID (UUID)"
+// @Success 200 {object} models.UserProfile "User profile with wallets and balances"
+// @Failure 400 {object} ErrorResponse "Invalid user ID format"
+// @Failure 404 {object} ErrorResponse "User not found"
+// @Router /users/{id} [get]
 func (h *UserHandler) GetUserProfile(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		respondError(w, http.StatusMethodNotAllowed, "method not allowed")

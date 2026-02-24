@@ -18,7 +18,18 @@ func NewWalletHandler(walletService *services.WalletService) *WalletHandler {
 	return &WalletHandler{walletService: walletService}
 }
 
-// CreateWallet handles POST /wallets
+// CreateWallet godoc
+// @Summary Create a new wallet
+// @Description Create a new wallet for a user with name and optional currency (defaults to KES)
+// @Tags wallets
+// @Accept json
+// @Produce json
+// @Param wallet body models.CreateWalletRequest true "Wallet creation request"
+// @Success 201 {object} models.Wallet "Wallet created successfully"
+// @Failure 400 {object} ErrorResponse "Invalid input or validation error"
+// @Failure 404 {object} ErrorResponse "User not found"
+// @Failure 409 {object} ErrorResponse "Wallet name already exists for this user"
+// @Router /wallets [post]
 func (h *WalletHandler) CreateWallet(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		respondError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -48,7 +59,16 @@ func (h *WalletHandler) CreateWallet(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusCreated, wallet)
 }
 
-// GetWalletDetails handles GET /wallets/{id}
+// GetWalletDetails godoc
+// @Summary Get wallet details
+// @Description Get wallet details including balance (computed from transactions) and all transactions
+// @Tags wallets
+// @Produce json
+// @Param id path string true "Wallet ID (UUID)"
+// @Success 200 {object} models.WalletDetails "Wallet details with balance and transactions"
+// @Failure 400 {object} ErrorResponse "Invalid wallet ID format"
+// @Failure 404 {object} ErrorResponse "Wallet not found"
+// @Router /wallets/{id} [get]
 func (h *WalletHandler) GetWalletDetails(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		respondError(w, http.StatusMethodNotAllowed, "method not allowed")
