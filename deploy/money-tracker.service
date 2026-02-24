@@ -1,0 +1,29 @@
+[Unit]
+Description=Money Tracker API Service
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/opt/money-tracker
+ExecStart=/usr/local/go/bin/go run main.go
+Restart=on-failure
+RestartSec=5s
+
+# Environment variables
+Environment="DB_HOST=localhost"
+Environment="DB_PORT=5432"
+Environment="DB_USER=postgres"
+Environment="DB_PASSWORD=postgres"
+Environment="DB_NAME=money_tracker"
+Environment="DB_SSLMODE=disable"
+Environment="SERVER_PORT=8080"
+Environment="EXTERNAL_HOST=YOUR_VM_IP_OR_DOMAIN"
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
